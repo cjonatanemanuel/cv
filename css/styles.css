@@ -1,0 +1,557 @@
+/* ==========================================================
+   CV Jonatan Canchi — landing page
+   Idea visual: modo claro = hoja de cuaderno cuadriculado
+                modo oscuro = pizarrón
+   Mobile first: los estilos base son para celular y las
+   media queries agregan lo necesario para pantallas grandes.
+   ========================================================== */
+
+/* ---------- Tipografías (alojadas en el propio repo) ---------- */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../assets/fonts/bricolage-grotesque-latin-800-normal.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../assets/fonts/bricolage-grotesque-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("../assets/fonts/figtree-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("../assets/fonts/figtree-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("../assets/fonts/figtree-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* ---------- Variables de color: modo claro (cuaderno) ---------- */
+:root {
+  --paper: #f6f8fb;
+  --grid: #dfe7f1;
+  --ink: #1c2633;
+  --muted: #4f5d6e;
+  --accent: #1d4ed8;        /* birome azul */
+  --margin: #e0565b;        /* línea roja del margen */
+  --surface: #ffffff;
+  --border: #c9d5e3;
+  --on-accent: #ffffff;
+  --error: #c0353b;
+
+  --display: "Bricolage Grotesque", system-ui, sans-serif;
+  --body: "Figtree", system-ui, sans-serif;
+
+  --cell: 24px;             /* tamaño del cuadriculado */
+  --gutter: 1.25rem;
+  --margin-x: 0.75rem;      /* posición de la línea roja en mobile */
+
+  color-scheme: light;
+}
+
+/* ---------- Modo oscuro (pizarrón) ---------- */
+:root[data-theme="dark"] {
+  --paper: #1f2d28;
+  --grid: #2a3a34;
+  --ink: #eef1ea;
+  --muted: #b5c0b8;
+  --accent: #f3d36b;        /* tiza amarilla */
+  --margin: #8fb8a3;
+  --surface: #26362f;
+  --border: #3d5148;
+  --on-accent: #1f2d28;
+  --error: #ff9b8f;
+  color-scheme: dark;
+}
+
+/* Si la persona no eligió tema, respetamos la preferencia del sistema */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1f2d28;
+    --grid: #2a3a34;
+    --ink: #eef1ea;
+    --muted: #b5c0b8;
+    --accent: #f3d36b;
+    --margin: #8fb8a3;
+    --surface: #26362f;
+    --border: #3d5148;
+    --on-accent: #1f2d28;
+  --error: #ff9b8f;
+    color-scheme: dark;
+  }
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+
+body {
+  position: relative;
+  margin: 0;
+  font-family: var(--body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  transition: background-color .3s ease, color .3s ease;
+}
+
+/* Línea roja del margen del cuaderno */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 var(--margin-x);
+  width: 2px;
+  background: var(--margin);
+  opacity: .55;
+  pointer-events: none;
+}
+
+img, svg { display: block; }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; }
+p { margin: 0; }
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+  top: .5rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: .5rem 1rem;
+  z-index: 20;
+}
+.skip:focus { left: 1rem; }
+
+/* ---------- Barra superior ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .75rem var(--gutter) .75rem calc(var(--gutter) + .5rem);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.25rem;
+  text-decoration: none;
+  color: var(--accent);
+}
+
+.nav { display: none; gap: 1.75rem; }
+.nav a {
+  text-decoration: none;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: .95rem;
+}
+.nav a:hover { color: var(--ink); }
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.theme-toggle svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.theme-toggle .icon-moon { fill: currentColor; stroke: none; }
+.theme-toggle .icon-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .icon-moon { display: none; }
+  :root:not([data-theme="light"]) .theme-toggle .icon-sun { display: block; }
+}
+
+/* ---------- Hoja principal ---------- */
+.sheet {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 0 var(--gutter) 0 calc(var(--gutter) + .5rem);
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  padding: 3rem 0 3.5rem;
+}
+
+.hello {
+  font-size: 1.125rem;
+  color: var(--muted);
+  margin-bottom: .25rem;
+}
+
+.name {
+  font-weight: 800;
+  font-size: clamp(2.75rem, 13vw, 6rem);
+  line-height: .92;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.role {
+  margin-top: 1.25rem;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.3rem;
+  line-height: 1.3;
+  color: var(--accent);
+  max-width: 30ch;
+}
+
+.lead {
+  margin-top: 1rem;
+  max-width: 60ch;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  margin-top: 2rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  min-height: 3.25rem;
+  padding: .8rem 1.4rem;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  border: 2px solid transparent;
+  transition: transform .15s ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn svg { width: 1.3rem; height: 1.3rem; }
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.btn-primary svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Botón secundario: mismo tamaño que el principal, pero con borde */
+.btn-secondary {
+  border-color: var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-secondary svg,
+.btn-primary svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* El ícono de WhatsApp es relleno, no trazo */
+.btn svg[data-fill],
+.btn-secondary svg path[d^="M12 2.5"] { fill: currentColor; stroke: none; }
+.btn-primary { cursor: pointer; font-family: inherit; }
+
+.contact {
+  list-style: none;
+  padding: 0;
+  margin: 1.75rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.25rem;
+  font-size: .95rem;
+  color: var(--muted);
+  padding-right: 4.5rem; /* deja lugar al botón flotante en mobile */
+}
+.contact a { color: var(--ink); text-underline-offset: 3px; }
+
+/* Nota de margen: solo en pantallas grandes */
+.note { display: none; }
+
+/* ---------- Secciones ---------- */
+.block {
+  padding: 2.5rem 0;
+  border-top: 2px solid var(--ink);
+}
+
+.block > h2 {
+  font-weight: 800;
+  font-size: clamp(2rem, 8vw, 3rem);
+  letter-spacing: -0.02em;
+  margin-bottom: 1.75rem;
+}
+
+.entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2rem;
+}
+
+.when {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: .95rem;
+  color: var(--accent);
+  margin-bottom: .25rem;
+}
+
+.entry h3 {
+  font-weight: 600;
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+
+.where {
+  font-style: italic;
+  color: var(--muted);
+  margin: .2rem 0 .6rem;
+}
+
+.entry ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: .35rem;
+}
+.entry ul li::marker { color: var(--margin); }
+.entry div > p:not(.where) { color: var(--ink); }
+
+/* ---------- Habilidades ---------- */
+.skills { display: grid; gap: 2rem; }
+.skills h3 {
+  font-weight: 600;
+  font-size: 1.15rem;
+  margin-bottom: .75rem;
+}
+
+.tags {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.tags li {
+  padding: .35rem .85rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: .95rem;
+}
+
+/* ---------- Cierre ---------- */
+.cta {
+  margin: 1rem 0 3rem;
+  padding: 2rem 1.5rem;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 6px 6px 0 var(--accent);
+}
+.cta h2 {
+  font-weight: 800;
+  font-size: clamp(2rem, 9vw, 3.25rem);
+  letter-spacing: -0.02em;
+}
+.cta p { margin-top: .5rem; color: var(--muted); max-width: 50ch; }
+
+.footer {
+  padding: 1.5rem var(--gutter) 6rem calc(var(--gutter) + .5rem);
+  text-align: center;
+  font-size: .9rem;
+  color: var(--muted);
+}
+
+
+/* ---------- Formulario de mail ---------- */
+.mail-dialog {
+  width: min(100% - 2rem, 32rem);
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 6px 6px 0 var(--accent);
+}
+.mail-dialog::backdrop { background: rgb(10 20 30 / .55); }
+
+.mail-form { display: grid; gap: .35rem; padding: 1.5rem; }
+.mail-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.mail-head h2 { font-weight: 800; font-size: 1.75rem; }
+.mail-intro { color: var(--muted); margin-bottom: .75rem; }
+
+.close {
+  display: grid; place-items: center;
+  width: 2.5rem; height: 2.5rem;
+  border: 1px solid var(--border); border-radius: 50%;
+  background: transparent; color: var(--ink); cursor: pointer;
+}
+.close svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+
+.mail-form label { font-weight: 700; font-size: .95rem; margin-top: .5rem; }
+.mail-form input,
+.mail-form textarea {
+  width: 100%;
+  padding: .75rem .9rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.mail-form textarea { resize: vertical; min-height: 8rem; }
+.mail-form input:focus-visible,
+.mail-form textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 0; }
+.mail-form [aria-invalid="true"] { border-color: var(--error); }
+
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+.form-status { min-height: 1.5rem; margin-top: .5rem; font-weight: 700; }
+.form-status.ok { color: var(--accent); }
+.form-status.error { color: var(--error); }
+.send { margin-top: .25rem; width: 100%; }
+.send[disabled] { opacity: .6; cursor: wait; }
+
+/* Botón flotante de WhatsApp (mobile) */
+.fab {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 15;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--surface);   /* fondo opaco: tapa el contenido de atrás */
+  color: var(--accent);
+  box-shadow: 0 4px 14px rgb(0 0 0 / .18);
+}
+.fab svg { width: 1.8rem; height: 1.8rem; fill: currentColor; }
+
+/* ==========================================================
+   Tablet: 600px en adelante
+   ========================================================== */
+@media (min-width: 600px) {
+  :root { --gutter: 2rem; --margin-x: 1.25rem; }
+
+  .actions { flex-direction: row; flex-wrap: wrap; }
+  .skills { grid-template-columns: repeat(2, 1fr); }
+  .skills > div:first-child { grid-column: 1 / -1; }
+  .cta { padding: 2.5rem; }
+}
+
+/* ==========================================================
+   Desktop: 960px en adelante
+   La fecha pasa al margen izquierdo, como en un cuaderno.
+   ========================================================== */
+@media (min-width: 960px) {
+  /* la línea roja queda entre la columna de fechas y el contenido */
+  :root { --margin-x: calc(max(0px, 50% - 34rem) + var(--gutter) + 11rem); }
+
+  .nav { display: flex; }
+
+  .sheet { padding-left: var(--gutter); }
+
+  .hero {
+    padding: 5rem 0 5rem 12rem;
+  }
+
+  .note {
+    display: block;
+    position: absolute;
+    right: 0;
+    top: 6.5rem;
+    transform: rotate(-4deg);
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--margin);
+  }
+
+  .block {
+    display: grid;
+    grid-template-columns: 12rem 1fr;
+    padding: 3.5rem 0;
+  }
+  .block > h2 {
+    grid-column: 1 / -1;
+    padding-left: 12rem;
+  }
+
+  .entries { grid-column: 1 / -1; gap: 2.25rem; }
+  .entry {
+    display: grid;
+    grid-template-columns: 12rem 1fr;
+  }
+  .when {
+    text-align: right;
+    padding-right: 1.75rem;
+    padding-top: .2rem;
+  }
+
+  .skills {
+    grid-column: 2;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .skills > div:first-child { grid-column: auto; }
+
+  .cta { margin-left: 12rem; }
+
+  .fab { display: none; }
+  .contact { padding-right: 0; }
+  .footer { padding-bottom: 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}
